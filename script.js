@@ -1462,7 +1462,7 @@ async function loadLeaderboard() {
 
       const diff = m.difficulty.toLowerCase();
       const points = {
-        easy: 20,
+        easy: 1,
         medium: 40,
         hard: 60,
         insane: 80
