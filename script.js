@@ -8864,55 +8864,7 @@ function assignUniqueDemonKeys(demonsList) {
     }
   }
 
-  async function verifyDemonJsonFiles() {
-    try {
-      const res = await fetch("data/list.json", { cache: "no-store" });
-      if (!res.ok) {
-        displayMissingBanner(["data/list.json"]);
-        return;
-      }
 
-      const list = await res.json();
-      if (!Array.isArray(list)) {
-        displayMissingBanner(["data/list.json"]);
-        return;
-      }
-
-      const missing = [];
-
-      await Promise.all(
-        list.map(async (entry) => {
-          const rawId = typeof entry === "string" ? entry : entry?.id;
-          if (!rawId) return;
-
-          const fileName = String(rawId).endsWith(".json") ? String(rawId) : `${rawId}.json`;
-          try {
-            const demonRes = await fetch(`data/demons/${fileName}`, { cache: "no-store" });
-            if (!demonRes.ok) {
-              missing.push(fileName);
-            } else {
-              await demonRes.json();
-            }
-          } catch {
-            missing.push(fileName);
-          }
-        })
-      );
-
-      if (missing.length > 0) {
-        displayMissingBanner(missing);
-      }
-    } catch {
-      displayMissingBanner(["data/list.json"]);
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", verifyDemonJsonFiles);
-  } else {
-    verifyDemonJsonFiles();
-  }
-})();
 (function fixLoadingAndTopThree() {
   function getFixedThumb(demon) {
     if (!demon) return "extreme.png";
