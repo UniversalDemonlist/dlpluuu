@@ -303,10 +303,13 @@
 
 <div id="championship" class="tab-content">
   <div class="panel championship-panel">
-    <div class="champ-header">
-      <div class="champ-title-row">
-        <img src="championship.png" alt="Championship" class="champ-main-icon">
+    <div class="champ-hero">
+      <div class="champ-hero-left">
+        <div class="champ-icon-wrap">
+          <img src="championship.png" alt="Championship" class="champ-main-icon">
+        </div>
         <div>
+          <div class="champ-eyebrow">DEMONLIST ULTIMATE CHAMPIONSHIP 2027</div>
           <h2 id="champ-status-title" class="champ-status-title">CURRENT TOP 3</h2>
           <p id="champ-status-subtitle" class="champ-status-subtitle">Live standings from the global leaderboard</p>
         </div>
@@ -314,20 +317,42 @@
       <span id="champ-season-badge" class="champ-badge live">LIVE STANDINGS</span>
     </div>
 
-    <!-- Podium Container (Populated by JS) -->
-    <div id="champ-podium-grid" class="podium-grid champ-podium-grid"></div>
+    <!-- Upgraded Podium Cards -->
+    <div id="champ-podium-grid" class="champ-podium-grid"></div>
 
-    <!-- Rules & How It Works Section -->
+    <!-- Rules & How It Works -->
     <div class="champ-rules-box">
-      <h3>How Championships Work</h3>
-      <ul class="champ-rules-list">
-        <li><strong>Qualification:</strong> Every player on the global leaderboard automatically competes based on their total points earned from beaten demons.</li>
-        <li><strong>Snapshot at Deadline:</strong> When the season deadline is reached, the system freezes the leaderboard and extracts the <strong>Top 3 players</strong>.</li>
-        <li><strong>Podium & Rewards:</strong> Once the season is marked as ended, the final Top 3 podium is locked in permanently to commemorate the season champions.</li>
-      </ul>
+      <div class="champ-rules-header">
+        <span class="champ-rules-dot"></span>
+        <h3>How Championships Work</h3>
+      </div>
+      <div class="champ-rules-grid">
+        <div class="champ-rule-item">
+          <span class="champ-rule-num">01</span>
+          <div>
+            <strong>Automatic Qualification</strong>
+            <p>Every player on the global leaderboard competes automatically based on total points earned from beaten demons.</p>
+          </div>
+        </div>
+        <div class="champ-rule-item">
+          <span class="champ-rule-num">02</span>
+          <div>
+            <strong>Deadline Snapshot</strong>
+            <p>At the season deadline, the leaderboard freezes and the Top 3 highest-scoring players are extracted.</p>
+          </div>
+        </div>
+        <div class="champ-rule-item">
+          <span class="champ-rule-num">03</span>
+          <div>
+            <strong>Permanent Podium</strong>
+            <p>Once the season ends, the final Top 3 podium is locked in permanently to honor the 2027 champions.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
+
 
 
 <div id="guidelines" class="tab-content">
