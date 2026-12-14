@@ -8913,3 +8913,148 @@ function assignUniqueDemonKeys(demonsList) {
     verifyDemonJsonFiles();
   }
 })();
+(function fixLoadingAndTopThree() {
+  function getFixedThumb(demon) {
+    if (!demon) return "extreme.png";
+    if (demon.thumbnail && demon.thumbnail.trim()) return demon.thumbnail.trim();
+    if (typeof getYoutubeThumbnail === "function") {
+      const yt = getYoutubeThumbnail(demon.verification);
+      if (yt) return yt;
+    }
+    const invalidIds = ["112313819", "88201288", "109780665", "0", ""];
+    if (demon.id && !invalidIds.includes(String(demon.id))) {
+      return `https://prevter.me{encodeURIComponent(demon.id)}`;
+    }
+    return "extreme.png";
+  }
+
+  function renderPodiums() {
+    const medals = [
+      { cls: "podium-gold", label: "#1" },
+      { cls: "podium-silver", label: "#2" },
+      { cls: "podium-bronze", label: "#3" }
+    ];
+
+    const demonsGrid = document.getElementById("home-top-demons-grid");
+    if (demonsGrid && Array.isArray(globalDemons) && globalDemons.length > 0) {
+      const visibleDemons = (typeof getVisibleDemons === "function" ? getVisibleDemons() : globalDemons)
+        .filter(d => !d.cosmetic && d.position)
+        .slice(0, 3);
+
+      demonsGrid.innerHTML = "";
+      visibleDemons.forEach((demon, i) => {
+        const medal = medals[i];
+        const score = demon.position ? (5500 / Math.sqrt(demon.position)).toFixed(2) : "0.00";
+        const verifier = typeof cleanDisplayName === "function" ? cleanDisplayName(demon.verifier) : demon.verifier;
+
+        const card = document.createElement("div");
+        card.className = `podium-card ${medal.cls}`;
+        card.innerHTML = `
+          <img class="podium-thumb" src="${getFixedThumb(demon)}" alt="${demon.name}" onerror="this.src='extreme.png'">
+          <div class="podium-body">
+            <span class="podium-rank-tag">${medal.label}</span>
+            <h3 class="podium-title">${demon.name}</h3>
+            <p class="podium-sub">Verified by ${verifier} • ${score} pts</p>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          if (typeof openDemonPage === "function") openDemonPage(demon);
+        });
+        demonsGrid.appendChild(card);
+      });
+    }
+
+    const playersGrid = document.getElementById("home-top-players-grid");
+    if (playersGrid && window._leaderboardScores && window._playerMap) {
+      const topPlayers = Object.entries(window._leaderboardScores)
+        .map(([key, score]) => ({
+          key,
+          name: window._playerMap.get(key) || key,
+          score
+        }))
+        .filter(p => typeof window.isPlayerBanned !== "function" || !window.isPlayerBanned(p.name))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+      playersGrid.innerHTML = "";
+      topPlayers.forEach((player, i) => {
+        const medal = medals[i];
+        const rankTitle = typeof getPlayerRank === "function" ? getPlayerRank(player.score) : "";
+        const displayName = typeof cleanDisplayName === "function" ? cleanDisplayName(player.name) : player.name;
+
+        const card = document.createElement("div");
+        card.className = `podium-card ${medal.cls}`;
+        card.innerHTML = `
+          <div class="podium-body">
+            <span class="podium-rank-tag">${medal.label}</span>
+            <h3 class="podium-title">${displayName}</h3>
+            <p class="podium-sub">${player.score.toFixed(2)} pts • ${rankTitle}</p>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          if (typeof window.jumpToPlayerProfile === "function") {
+            window.jumpToPlayerProfile(player.name);
+          }
+        });
+        playersGrid.appendChild(card);
+      });
+    }
+  }
+
+  window.renderAllTopThree = renderPodiums;
+
+  function dismissLoader() {
+    const overlay = document.getElementById("gdl-loader-overlay");
+    const barEl = document.getElementById("gdl-loader-bar");
+    const textEl = document.getElementById("gdl-loader-text");
+
+    if (barEl) barEl.style.width = "100%";
+    if (textEl) textEl.textContent = "Ready";
+
+    if (overlay && !overlay.classList.contains("fade-out")) {
+      setTimeout(() => {
+        overlay.classList.add("fade-out");
+        setTimeout(() => overlay.remove(), 500);
+      }, 250);
+    }
+  }
+
+  // Keep loader visible until demons, leaderboard scores, AND podium grids are populated
+  const syncInterval = setInterval(() => {
+    const overlay = document.getElementById("gdl-loader-overlay");
+    if (overlay) {
+      overlay.classList.remove("fade-out");
+    }
+
+    const demonsReady = Array.isArray(globalDemons) && globalDemons.length > 0;
+    const scoresReady = window._leaderboardScores && Object.keys(window._leaderboardScores).length > 0;
+
+    if (demonsReady && scoresReady) {
+      renderPodiums();
+      const demonsRendered = document.getElementById("home-top-demons-grid")?.children.length > 0;
+      const playersRendered = document.getElementById("home-top-players-grid")?.children.length > 0;
+
+      if (demonsRendered && playersRendered) {
+        clearInterval(syncInterval);
+        // Wait 550ms so the banned-player filter pass finishes before revealing
+        setTimeout(() => {
+          renderPodiums();
+          dismissLoader();
+        }, 550);
+      }
+    }
+  }, 100);
+
+  // Hard fallback after 15 seconds in case of network/JSON failure
+  setTimeout(() => {
+    clearInterval(syncInterval);
+    renderPodiums();
+    dismissLoader();
+  }, 15000);
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("spaceuk-toggle")?.addEventListener("click", () => {
+      setTimeout(renderPodiums, 600);
+    });
+  });
+})();
