@@ -7748,4 +7748,40 @@ body:not(.dark) #demon-container .demon-card:first-child {
     aspect-ratio: 16 / 9 !important;
   }
 }
+/* navbar single-line fix */
+.tabs {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  max-width: 1380px !important;
+  height: 56px !important;
+  padding: 6px 12px !important;
+  gap: 4px !important;
+  scrollbar-width: none !important;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none !important;
+}
+
+.tabs .tab-btn,
+.tabs .bg-toggle-tab,
+.tabs #theme-toggle {
+  padding: 6px 10px !important;
+  font-size: 0.82rem !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+.tabs .season-badge {
+  padding: 4px 8px !important;
+  font-size: 0.68rem !important;
+  flex-shrink: 0 !important;
+}
+
+@media (max-width: 1180px) {
+  .tabs .tab-btn::before {
+    display: none !important;
+  }
+}
 
