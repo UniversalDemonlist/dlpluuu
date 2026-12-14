@@ -7894,4 +7894,27 @@ body.dark {
   order: 3 !important;
 }
 
+/* =========================================================
+   RESTORE HOVER ANIMATION ON TOP 1 DEMON CARD
+   ========================================================= */
+.demon-card:nth-child(1),
+.demon-card:first-child,
+#demon-container .demon-card:first-child {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+              border-color 0.2s ease,
+              background 0.2s ease !important;
+}
+
+.demon-card:nth-child(1):hover,
+.demon-card:first-child:hover,
+#demon-container .demon-card:first-child:hover {
+  transform: translateY(-2px) !important;
+  background: var(--bg-card-hover) !important;
+  border-color: rgba(96, 165, 250, 0.4) !important;
+}
+
+body:not(.dark) #demon-container .demon-card:first-child:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+}
 
