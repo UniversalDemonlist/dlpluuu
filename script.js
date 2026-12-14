@@ -9030,3 +9030,148 @@ function assignUniqueDemonKeys(demonsList) {
     releaseLoaderWithFailsafe();
   }, 12000);
 })();
+/* =========================================================
+   1. FIX IFRAME SANDBOX WARNING
+   ========================================================= */
+(function fixIframeSandboxWarning() {
+  function sanitizeIframe(iframe) {
+    if (!iframe || iframe.tagName !== "IFRAME") return;
+    const sb = iframe.getAttribute("sandbox");
+    if (!sb) return;
+
+    const tokens = sb.toLowerCase().split(/\s+/);
+    if (tokens.includes("allow-scripts") && tokens.includes("allow-same-origin")) {
+      const src = (iframe.getAttribute("src") || "").toLowerCase();
+      // Trusted YouTube embeds don't need sandbox; removing it prevents the escape warning
+      if (src.includes("youtube.com") || src.includes("youtube-nocookie.com")) {
+        iframe.removeAttribute("sandbox");
+      } else {
+        // For non-YouTube iframes, remove allow-same-origin to preserve isolation
+        const safeTokens = tokens.filter(t => t !== "allow-same-origin");
+        iframe.setAttribute("sandbox", safeTokens.join(" "));
+      }
+    }
+  }
+
+  // Clean existing iframes on load
+  document.querySelectorAll("iframe[sandbox]").forEach(sanitizeIframe);
+
+  // Clean dynamically inserted iframes (e.g., demon detail videos)
+  const iframeObserver = new MutationObserver(mutations => {
+    for (const m of mutations) {
+      if (m.type === "attributes" && m.target.tagName === "IFRAME") {
+        sanitizeIframe(m.target);
+      } else if (m.type === "childList") {
+        m.addedNodes.forEach(node => {
+          if (node.nodeType !== 1) return;
+          if (node.tagName === "IFRAME") sanitizeIframe(node);
+          node.querySelectorAll?.("iframe[sandbox]").forEach(sanitizeIframe);
+        });
+      }
+    }
+  });
+
+  if (document.body) {
+    iframeObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["sandbox", "src"]
+    });
+  }
+})();
+
+/* =========================================================
+   2. CHAMPIONSHIP TAB LOGIC (championship.json + Top 3)
+   ========================================================= */
+async function renderChampionshipTab() {
+  const titleEl = document.getElementById("champ-status-title");
+  const subtitleEl = document.getElementById("champ-status-subtitle");
+  const badgeEl = document.getElementById("champ-season-badge");
+  const gridEl = document.getElementById("champ-podium-grid");
+  if (!gridEl) return;
+
+  let champData = { over: false };
+  try {
+    const res = await fetch(`championship.json?t=${Date.now()}`);
+    if (res.ok) {
+      champData = await res.json();
+    }
+  } catch (err) {
+    console.warn("championship.json not found or unreadable, defaulting to live Top 3.", err);
+  }
+
+  const isOver = Boolean(champData && champData.over === true);
+
+  if (isOver) {
+    if (titleEl) titleEl.textContent = "SEASON ENDED";
+    if (subtitleEl) subtitleEl.textContent = champData.subtitle || "Final top 3 players extracted at the season deadline";
+    if (badgeEl) {
+      badgeEl.textContent = "FINAL PODIUM";
+      badgeEl.className = "champ-badge ended";
+    }
+  } else {
+    if (titleEl) titleEl.textContent = "CURRENT TOP 3";
+    if (subtitleEl) subtitleEl.textContent = champData.deadline ? `Deadline: ${champData.deadline}` : "Live top 3 players on the global leaderboard";
+    if (badgeEl) {
+      badgeEl.textContent = "LIVE STANDINGS";
+      badgeEl.className = "champ-badge live";
+    }
+  }
+
+  // Extract top 3 either from championship.json (if provided when over) or live leaderboard
+  let top3 = [];
+  if (isOver && Array.isArray(champData.podium) && champData.podium.length > 0) {
+    top3 = champData.podium.slice(0, 3).map(p => ({
+      name: p.name || p.player || "Unknown",
+      points: Number(p.points ?? p.score ?? 0)
+    }));
+  } else {
+    const scoresObj = window._leaderboardScores || {};
+    top3 = Object.entries(scoresObj)
+      .map(([name, data]) => ({
+        name,
+        points: typeof data === "number" ? data : Number(data?.points || 0)
+      }))
+      .sort((a, b) => b.points - a.points)
+      .slice(0, 3);
+  }
+
+  if (top3.length === 0) {
+    gridEl.innerHTML = `<p style="color: var(--text-muted); text-align:center; width:100%;">Loading leaderboard standings...</p>`;
+    return;
+  }
+
+  const labels = ["#1 CHAMPION", "#2 RUNNER-UP", "#3 THIRD PLACE"];
+  gridEl.innerHTML = top3.map((player, idx) => {
+    const rank = idx + 1;
+    return `
+      <div class="podium-card podium-${rank}" onclick="if(typeof openPlayerProfile==='function') openPlayerProfile('${player.name.replace(/'/g, "\\'")}')">
+        <div class="podium-rank-tag">${labels[idx]}</div>
+        <div class="podium-title">${player.name}</div>
+        <div class="podium-sub">${player.points.toFixed(2)} pts</div>
+      </div>
+    `;
+  }).join("");
+}
+
+// Hook into openTab so Championship refreshes whenever opened
+(function hookChampionshipTab() {
+  const origOpenTab = window.openTab;
+  window.openTab = function (tabName, ...args) {
+    if (typeof origOpenTab === "function") {
+      origOpenTab.apply(this, [tabName, ...args]);
+    }
+    if (tabName === "championship") {
+      renderChampionshipTab();
+    }
+  };
+
+  // Pre-render once leaderboard scores are ready
+  const waitScores = setInterval(() => {
+    if (window._leaderboardScores && Object.keys(window._leaderboardScores).length > 0) {
+      clearInterval(waitScores);
+      renderChampionshipTab();
+    }
+  }, 250);
+})();
