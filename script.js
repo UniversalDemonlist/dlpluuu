@@ -8763,3 +8763,56 @@ function assignUniqueDemonKeys(demonsList) {
 
   return list;
 }
+(function initEventMode() {
+  async function checkEventStatus() {
+    try {
+      const res = await fetch("data/event.json", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      if (data && data.event === true) {
+        const eventsBtn = document.getElementById("events-tab-btn");
+        const eventsTab = document.getElementById("events");
+        const extrasDropdown = document.getElementById("extras-dropdown");
+
+        document.querySelectorAll(".tabs .tab-btn, .tabs .server-btn").forEach(el => {
+          if (el.id !== "events-tab-btn" && el.id !== "theme-toggle") {
+            el.style.display = "none";
+          }
+        });
+        if (extrasDropdown) extrasDropdown.style.display = "none";
+
+        if (eventsBtn) {
+          eventsBtn.style.display = "inline-flex";
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          eventsBtn.classList.add("active");
+        }
+
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+        if (eventsTab) {
+          eventsTab.classList.add("active");
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load data/event.json:", err);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", checkEventStatus);
+  } else {
+    checkEventStatus();
+  }
+})();
+
+(function ensureHomePodiumsRender() {
+  const check = setInterval(() => {
+    if (typeof globalDemons !== "undefined" && globalDemons.length > 0 && typeof window.renderAllTopThree === "function") {
+      window.renderAllTopThree();
+      if (window._leaderboardScores && Object.keys(window._leaderboardScores).length > 0) {
+        clearInterval(check);
+      }
+    }
+  }, 200);
+  setTimeout(() => clearInterval(check), 10000);
+})();
