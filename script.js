@@ -8816,3 +8816,100 @@ function assignUniqueDemonKeys(demonsList) {
   }, 200);
   setTimeout(() => clearInterval(check), 10000);
 })();
+(function checkMissingDemonJsons() {
+  function displayMissingBanner(missingFiles) {
+    if (!missingFiles || missingFiles.length === 0) return;
+
+    document.querySelectorAll(".json-error-banner").forEach(el => el.remove());
+
+    const banner = document.createElement("div");
+    banner.className = "json-error-banner";
+    banner.style.cssText = `
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid #ef4444;
+      border-left: 4px solid #ef4444;
+      color: #fca5a5;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      text-align: center;
+      font-family: var(--font-mono, monospace);
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.5;
+    `;
+
+    const title = document.createElement("div");
+    title.style.fontSize = "1rem";
+    title.style.fontWeight = "800";
+    title.style.color = "#f87171";
+    title.textContent = "LIST FAILED TO LOAD RELOAD THE SITE";
+
+    const details = document.createElement("div");
+    details.style.marginTop = "6px";
+    details.textContent = "Non-existing JSONs: " + missingFiles.join(", ");
+
+    banner.append(title, details);
+
+    const demonlistMain = document.querySelector(".demonlist-main");
+    if (demonlistMain) {
+      const h1 = demonlistMain.querySelector("h1");
+      if (h1) h1.insertAdjacentElement("afterend", banner);
+      else demonlistMain.prepend(banner);
+    }
+
+    const homeCenter = document.querySelector(".home-center");
+    if (homeCenter) {
+      homeCenter.prepend(banner.cloneNode(true));
+    }
+  }
+
+  async function verifyDemonJsonFiles() {
+    try {
+      const res = await fetch("data/list.json", { cache: "no-store" });
+      if (!res.ok) {
+        displayMissingBanner(["data/list.json"]);
+        return;
+      }
+
+      const list = await res.json();
+      if (!Array.isArray(list)) {
+        displayMissingBanner(["data/list.json"]);
+        return;
+      }
+
+      const missing = [];
+
+      await Promise.all(
+        list.map(async (entry) => {
+          const rawId = typeof entry === "string" ? entry : entry?.id;
+          if (!rawId) return;
+
+          const fileName = String(rawId).endsWith(".json") ? String(rawId) : `${rawId}.json`;
+          try {
+            const demonRes = await fetch(`data/demons/${fileName}`, { cache: "no-store" });
+            if (!demonRes.ok) {
+              missing.push(fileName);
+            } else {
+              await demonRes.json();
+            }
+          } catch {
+            missing.push(fileName);
+          }
+        })
+      );
+
+      if (missing.length > 0) {
+        displayMissingBanner(missing);
+      }
+    } catch {
+      displayMissingBanner(["data/list.json"]);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", verifyDemonJsonFiles);
+  } else {
+    verifyDemonJsonFiles();
+  }
+})();
