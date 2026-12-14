@@ -5059,38 +5059,4 @@ body:not(.dark) .season-badge {
   height: 100%;
   display: block;
 }
-/* Compact Podium Sections */
-.home-podium-section {
-  padding: 16px !important;
-  margin-bottom: 16px !important;
-}
-
-.home-podium-header {
-  margin-bottom: 12px !important;
-  padding-bottom: 8px !important;
-}
-
-.home-podium-grid {
-  gap: 12px !important;
-}
-
-/* Make Podium Cards & Thumbnails Sleeker */
-.podium-thumb {
-  height: 115px !important;
-  aspect-ratio: unset !important;
-  object-fit: cover !important;
-}
-
-.podium-body {
-  padding: 10px 12px !important;
-  gap: 2px !important;
-}
-
-.podium-title {
-  font-size: 0.95rem !important;
-}
-
-.podium-sub {
-  font-size: 0.78rem !important;
-}
 
