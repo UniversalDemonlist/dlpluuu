@@ -8184,3 +8184,119 @@ body:not(.dark) #demon-container .demon-card:first-child:hover {
   font-weight: 800 !important;
   color: var(--accent-blue) !important;
 }
+/* =========================================================
+   FIX NAVBAR CHAMPIONSHIP BUTTON & CHAMPIONSHIP TAB POLISH
+   ========================================================= */
+
+/* Match exact typography, padding, height & icon alignment of other nav tabs */
+.tabs .tab-btn[data-tab="championship"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 8px 14px !important;
+  margin: 0 !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+}
+
+.tabs .tab-btn[data-tab="championship"] img {
+  width: 16px !important;
+  height: 16px !important;
+  object-fit: contain !important;
+  display: block !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+/* Championship Tab Polish */
+#championship .championship-panel {
+  max-width: 1020px !important;
+  margin: 0 auto !important;
+  padding: 28px !important;
+}
+
+#championship .champ-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 16px !important;
+  padding: 22px 24px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(15, 23, 42, 0.5)) !important;
+  border: 1px solid var(--border-subtle) !important;
+  margin-bottom: 24px !important;
+}
+
+#championship .champ-main-icon {
+  width: 46px !important;
+  height: 46px !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+}
+
+#championship .champ-status-title {
+  font-size: 1.6rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.03em !important;
+  margin: 0 !important;
+  line-height: 1.15 !important;
+}
+
+#championship .champ-status-subtitle {
+  margin: 4px 0 0 !important;
+  font-size: 0.88rem !important;
+  color: var(--text-muted) !important;
+}
+
+/* Fix Rules Box Spacing & Visual Hierarchy */
+#championship .champ-rules-box {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 16px !important;
+  padding: 22px 24px !important;
+  margin-top: 8px !important;
+}
+
+#championship .champ-rules-box h3 {
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  margin: 0 0 14px !important;
+  color: var(--text-main) !important;
+}
+
+#championship .champ-rules-list {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 14px !important;
+}
+
+@media (max-width: 820px) {
+  #championship .champ-rules-list {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+#championship .champ-rules-list li {
+  background: rgba(255, 255, 255, 0.025) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  font-size: 0.84rem !important;
+  line-height: 1.5 !important;
+  color: var(--text-muted) !important;
+}
+
+#championship .champ-rules-list li strong {
+  display: block !important;
+  color: #60a5fa !important;
+  font-size: 0.88rem !important;
+  margin-bottom: 4px !important;
+}
