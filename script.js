@@ -9175,3 +9175,61 @@ async function renderChampionshipTab() {
     }
   }, 250);
 })();
+/* =========================================================
+   FIX CHAMPIONSHIP TAB OPENING & DISCORD IFRAME SANDBOX
+   ========================================================= */
+(function enableChampionshipTab() {
+  // 1. Remove sandbox warning from the Discord widget iframe
+  const discordIframe = document.querySelector('iframe[src*="https://discord.com"]');
+  if (discordIframe) {
+    discordIframe.removeAttribute("sandbox");
+  }
+
+  // 2. Handle clicks on the Championship tab button
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest('.tab-btn[data-tab="championship"]');
+    if (!btn) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    // Remove active state from all buttons and tab contents
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => {
+      c.classList.remove("active");
+      c.style.display = "";
+    });
+
+    // Activate Championship button and panel
+    btn.classList.add("active");
+    const panel = document.getElementById("championship");
+    if (panel) {
+      panel.classList.add("active");
+      panel.style.display = "block";
+    }
+
+    // Close any open dropdown menus
+    document.querySelectorAll(".extras-dropdown-menu.open, .megamenu-panel.open").forEach(m => m.classList.remove("open"));
+
+    // Render podium data
+    if (typeof renderChampionshipTab === "function") {
+      renderChampionshipTab();
+    }
+
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, true);
+
+  // 3. Ensure #championship hides properly when switching back to any other tab
+  document.addEventListener("click", function (e) {
+    const otherBtn = e.target.closest(".tab-btn[data-tab]:not([data-tab='championship']), .brand-logo");
+    if (!otherBtn) return;
+
+    const champBtn = document.querySelector('.tab-btn[data-tab="championship"]');
+    const panel = document.getElementById("championship");
+    if (champBtn) champBtn.classList.remove("active");
+    if (panel) {
+      panel.classList.remove("active");
+      panel.style.display = "";
+    }
+  }, true);
+})();
