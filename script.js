@@ -8946,3 +8946,87 @@ function assignUniqueDemonKeys(demonsList) {
   }, 12000);
 })();
 
+/* =========================================================
+   2-SECOND FAILSAFE LOADER & LAG REDUCTION PATCH
+   ========================================================= */
+(function applyLoaderFailsafeAndPerfPatch() {
+  // 1. Instant scroll (eliminates smooth-scroll frame drops on heavy DOMs)
+  const origScrollTo = window.scrollTo.bind(window);
+  window.scrollTo = function (optionsOrX, y) {
+    if (typeof optionsOrX === "object" && optionsOrX !== null) {
+      origScrollTo({ ...optionsOrX, behavior: "auto" });
+    } else {
+      origScrollTo(optionsOrX, y);
+    }
+  };
+
+  // 2. Enforce 2-second extra failsafe delay after data & podiums are ready
+  let loaderReleased = false;
+
+  function releaseLoaderWithFailsafe() {
+    if (loaderReleased) return;
+    loaderReleased = true;
+
+    const overlay = document.getElementById("gdl-loader-overlay");
+    const barEl = document.getElementById("gdl-loader-bar");
+    const textEl = document.getElementById("gdl-loader-text");
+
+    if (barEl) barEl.style.width = "100%";
+    if (textEl) textEl.textContent = "Finalizing...";
+
+    // Keep overlay visible for 2000ms (2 seconds) after everything loads
+    setTimeout(() => {
+      if (textEl) textEl.textContent = "Ready";
+      if (overlay) {
+        overlay.classList.add("fade-out");
+        setTimeout(() => {
+          if (overlay.parentNode) overlay.remove();
+        }, 450);
+      }
+    }, 2000);
+  }
+
+  // Intercept any premature fade-out while data is still settling
+  const guardObserver = new MutationObserver(() => {
+    const overlay = document.getElementById("gdl-loader-overlay");
+    if (!overlay) {
+      guardObserver.disconnect();
+      return;
+    }
+    if (!loaderReleased && overlay.classList.contains("fade-out")) {
+      overlay.classList.remove("fade-out");
+    }
+  });
+
+  if (document.body) {
+    guardObserver.observe(document.body, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ["class"]
+    });
+  }
+
+  const checkReady = setInterval(() => {
+    const demonsReady = Array.isArray(globalDemons) && globalDemons.length > 0;
+    const scoresReady = window._leaderboardScores && Object.keys(window._leaderboardScores).length > 0;
+    const demonsRendered = (document.getElementById("home-top-demons-grid")?.children.length || 0) > 0;
+    const playersRendered = (document.getElementById("home-top-players-grid")?.children.length || 0) > 0;
+
+    if (demonsReady && scoresReady && demonsRendered && playersRendered) {
+      clearInterval(checkReady);
+      if (typeof updateHomeStats === "function") {
+        updateHomeStats(Object.keys(window._leaderboardScores).length);
+      }
+      if (typeof window.renderAllTopThree === "function") {
+        window.renderAllTopThree();
+      }
+      releaseLoaderWithFailsafe();
+    }
+  }, 150);
+
+  // Hard maximum failsafe timeout (12s + 2s delay)
+  setTimeout(() => {
+    clearInterval(checkReady);
+    releaseLoaderWithFailsafe();
+  }, 12000);
+})();
