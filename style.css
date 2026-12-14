@@ -8300,3 +8300,21 @@ body:not(.dark) #demon-container .demon-card:first-child:hover {
   font-size: 0.88rem !important;
   margin-bottom: 4px !important;
 }
+/* =========================================================
+   FIX NAVBAR GAP: KEEP CHAMPIONSHIP WITH LEADERBOARD
+   ========================================================= */
+
+/* 1. Cancel any margin-left: auto pushing Championship away from Leaderboard */
+.tabs .tab-btn[data-tab="championship"],
+.tabs #championship-tab {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* 2. Move the right-side push onto the Server button (immediately after Championship) */
+.tabs .tab-btn[data-tab="championship"] + .tab-btn,
+.tabs .tab-btn[data-tab="championship"] + a,
+.tabs #championship-tab + .tab-btn,
+.tabs #championship-tab + a {
+  margin-left: auto !important;
+}
