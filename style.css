@@ -7526,4 +7526,128 @@ body:not(.dark) .leaderboard-warning {
   border-radius: 999px;
   transition: width 0.25s ease;
 }
+/* 2027 performance & layout patch */
+.panel,
+.home-panel,
+.sidebar-box,
+.dp-main-card,
+.dp-info-box,
+.dp-records-card,
+.leaderboard-left,
+.leaderboard-right,
+.staff-card,
+.placeholder-card,
+.demon-card,
+.rules-sidebar,
+.extras-dropdown-menu,
+.megamenu-panel,
+.completed-info,
+.site-footer,
+#back-to-top-btn,
+#tcg-cinematic-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+}
+
+.tabs {
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+.bg-toggle-tab,
+#theme-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  color: var(--text-muted) !important;
+  padding: 8px 12px !important;
+  font-family: var(--font-display) !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: all 0.16s ease !important;
+}
+
+.bg-toggle-tab:hover,
+#theme-toggle:hover {
+  color: var(--text-main) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: transparent !important;
+}
+
+body:not(.dark) .bg-toggle-tab:hover,
+body:not(.dark) #theme-toggle:hover {
+  background: rgba(15, 23, 42, 0.05) !important;
+}
+
+.demon-card {
+  display: flex !important;
+  align-items: center !important;
+  gap: 20px !important;
+  padding: 14px 20px !important;
+  min-height: 152px !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 14px !important;
+  overflow: visible !important;
+  animation: none !important;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease !important;
+}
+
+.demon-card:hover {
+  transform: translateY(-2px) !important;
+  background: var(--bg-card-hover) !important;
+  border-color: var(--border-accent) !important;
+}
+
+.demon-card:first-child {
+  border: 1px solid rgba(245, 158, 11, 0.6) !important;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.1) 0%, var(--bg-card) 65%) !important;
+  box-shadow: 0 6px 24px rgba(245, 158, 11, 0.16) !important;
+}
+
+.demon-card:first-child .demon-rank {
+  color: var(--accent-gold) !important;
+}
+
+.demon-card img:not(.rank-badge) {
+  width: 245px !important;
+  height: 138px !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+.demon-card:hover img:not(.rank-badge) {
+  transform: none !important;
+}
+
+.demon-info {
+  padding: 0 !important;
+}
+
+@media (max-width: 700px) {
+  .demon-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 14px !important;
+  }
+
+  .demon-card img:not(.rank-badge) {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+}
 
