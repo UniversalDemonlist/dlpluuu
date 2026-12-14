@@ -7784,7 +7784,7 @@ body:not(.dark) #demon-container .demon-card:first-child {
     display: none !important;
   }
 }
-/* gray fallback thumbnails */
+/* gray fallback thumbnails fix */
 .demon-card img[src=""],
 .demon-card img:not([src]),
 .demon-card img[src^="data:image/svg+xml"],
@@ -7801,10 +7801,10 @@ body:not(.dark) #demon-container .demon-card:first-child {
 .dp-video-wrap img[src^="data:image/svg+xml"],
 .dp-video-wrap img[src^="https://prevter.me"],
 .dp-video-wrap img[src$="extreme.png"],
-.tcg-card img[src=""],
-.tcg-card img:not([src]),
-.tcg-card img[src^="https://prevter.me"],
-.tcg-card img[src$="extreme.png"],
+.tcg-card:not(.list-points-reward) img[src=""],
+.tcg-card:not(.list-points-reward) img:not([src]),
+.tcg-card:not(.list-points-reward) img[src^="https://prevter.me"],
+.tcg-card:not(.list-points-reward) img[src$="extreme.png"],
 .hl-card-thumb[src=""],
 .hl-card-thumb:not([src]),
 .hl-card-thumb[src^="https://prevter.me"],
@@ -7817,9 +7817,10 @@ body:not(.dark) #demon-container .demon-card:first-child {
 .rl-sphere-card img:not([src]),
 .rl-sphere-card img[src^="https://prevter.me"],
 .rl-sphere-card img[src$="extreme.png"] {
-  content: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='320' height='180'><rect width='100%' height='100%' fill='%23262b36'/></svg>") !important;
+  display: block !important;
   background-color: #262b36 !important;
-  object-fit: cover !important;
+  object-position: -99999px -99999px !important;
+  color: transparent !important;
 }
 
 body:not(.dark) .demon-card img[src=""],
@@ -7838,10 +7839,10 @@ body:not(.dark) .dp-video-wrap img:not([src]),
 body:not(.dark) .dp-video-wrap img[src^="data:image/svg+xml"],
 body:not(.dark) .dp-video-wrap img[src^="https://prevter.me"],
 body:not(.dark) .dp-video-wrap img[src$="extreme.png"],
-body:not(.dark) .tcg-card img[src=""],
-body:not(.dark) .tcg-card img:not([src]),
-body:not(.dark) .tcg-card img[src^="https://prevter.me"],
-body:not(.dark) .tcg-card img[src$="extreme.png"],
+body:not(.dark) .tcg-card:not(.list-points-reward) img[src=""],
+body:not(.dark) .tcg-card:not(.list-points-reward) img:not([src]),
+body:not(.dark) .tcg-card:not(.list-points-reward) img[src^="https://prevter.me"],
+body:not(.dark) .tcg-card:not(.list-points-reward) img[src$="extreme.png"],
 body:not(.dark) .hl-card-thumb[src=""],
 body:not(.dark) .hl-card-thumb:not([src]),
 body:not(.dark) .hl-card-thumb[src^="https://prevter.me"],
@@ -7854,7 +7855,7 @@ body:not(.dark) .rl-sphere-card img[src=""],
 body:not(.dark) .rl-sphere-card img:not([src]),
 body:not(.dark) .rl-sphere-card img[src^="https://prevter.me"],
 body:not(.dark) .rl-sphere-card img[src$="extreme.png"] {
-  content: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='320' height='180'><rect width='100%' height='100%' fill='%23cbd5e1'/></svg>") !important;
   background-color: #cbd5e1 !important;
 }
+
 
