@@ -7785,5 +7785,99 @@ body:not(.dark) #demon-container .demon-card:first-child {
   }
 }
 
+/* =========================================================
+   PERFORMANCE, FONT, TOP 1 & LOADER PATCH
+   ========================================================= */
+
+:root {
+  --font-display: "Montserrat", sans-serif !important;
+  --font-mono: "Montserrat", sans-serif !important;
+}
+
+*, *::before, *::after,
+html, body, button, input, select, textarea,
+.tab-btn, .season-badge, .home-title, .home-subtitle,
+.home-stat-num, .home-stat-lbl, .podium-rank-tag, .podium-title, .podium-sub,
+.demon-info h2, .demon-rank, .demon-score, .dp-rank-pill, .dp-title,
+.dp-info-lbl, .dp-info-val, .dp-record-pct, .player-info h2, .player-info p,
+.gdl-loader-text, .hl-pill, .hl-rank-reveal, .tcg-card-header, .tcg-card-footer {
+  font-family: "Montserrat", sans-serif !important;
+}
+
+/* 1. Remove golden styling from Top 1 Demon in the Demonlist */
+.demon-card:nth-child(1),
+.demon-card:first-child,
+#demon-container .demon-card:first-child {
+  border: 1px solid var(--border-subtle) !important;
+  border-top-color: var(--border-top-highlight) !important;
+  background: var(--bg-card) !important;
+  box-shadow: none !important;
+}
+
+body:not(.dark) #demon-container .demon-card:first-child {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+.demon-card:nth-child(1) .demon-rank,
+.demon-card:first-child .demon-rank,
+#demon-container .demon-card:first-child .demon-rank {
+  color: var(--accent-blue) !important;
+}
+
+/* 2. Reduce Lag: Remove GPU-heavy blurs, animations, and forced repaints */
+.tabs,
+.panel,
+.home-panel,
+.sidebar-box,
+.dp-main-card,
+.dp-info-box,
+.dp-records-card,
+.leaderboard-left,
+.leaderboard-right,
+.staff-card,
+.placeholder-card,
+.demon-card,
+.rules-sidebar,
+.extras-dropdown-menu,
+.megamenu-panel,
+.completed-info,
+.site-footer,
+#back-to-top-btn,
+#tcg-cinematic-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+.tabs {
+  background: var(--bg-nav) !important;
+}
+
+body.dark {
+  --bg-nav: #0c0f17;
+  --bg-card: #121621;
+  --bg-card-hover: #181e2c;
+  --bg-panel: #0f131d;
+  --bg-input: #090b11;
+}
+
+/* Virtualize off-screen cards so long lists scroll at 60+ FPS */
+#demon-container .demon-card,
+#leaderboard-container .player-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 152px;
+  will-change: transform;
+}
+
+#leaderboard-container .player-card {
+  contain-intrinsic-size: 76px;
+}
+
+/* Smooth loader transition */
+#gdl-loader-overlay {
+  transition: opacity 0.4s ease, visibility 0.4s ease !important;
+}
 
 
