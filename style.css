@@ -8016,3 +8016,171 @@ body:not(.dark) #demon-container .demon-card:first-child:hover {
 .champ-rules-list strong {
   color: var(--text-main);
 }
+/* =========================================================
+   PURE CSS UPGRADE: NAVBAR, 2027 TITLE & CHAMPIONSHIP CARDS
+   ========================================================= */
+
+/* 1. Fix navbar spacing next to Leaderboard */
+.tabs .tab-btn[data-tab="championship"],
+.tabs .tab-btn[onclick*="championship"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  margin-left: 0 !important;
+}
+
+.tabs .tab-btn[data-tab="championship"] img,
+.tabs .tab-btn[onclick*="championship"] img {
+  margin-right: 0 !important;
+}
+
+/* 2. Add "Demonlist Ultimate Championship 2027" eyebrow via CSS */
+#championship .champ-title-row > div::before {
+  content: "DEMONLIST ULTIMATE CHAMPIONSHIP 2027";
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #60a5fa;
+  margin-bottom: 4px;
+}
+
+#championship .championship-panel {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 28px !important;
+}
+
+#championship .champ-header {
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.10), rgba(15, 23, 42, 0.45));
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 24px;
+}
+
+/* 3. Upgrade the 3 Podium Cards purely with CSS */
+#champ-podium-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 18px !important;
+  align-items: stretch !important;
+  margin-bottom: 26px !important;
+}
+
+@media (max-width: 820px) {
+  #champ-podium-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+#champ-podium-grid .podium-card {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  min-height: 155px !important;
+  padding: 22px 20px !important;
+  border-radius: 16px !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  cursor: pointer !important;
+  overflow: hidden !important;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+              border-color 0.2s ease,
+              background 0.2s ease !important;
+}
+
+#champ-podium-grid .podium-card:hover {
+  transform: translateY(-4px) !important;
+  background: var(--bg-card-hover) !important;
+}
+
+/* Rank-specific metallic accents */
+#champ-podium-grid .podium-1 {
+  order: 1 !important;
+  border-color: rgba(250, 204, 21, 0.45) !important;
+  background: linear-gradient(165deg, rgba(250, 204, 21, 0.11) 0%, var(--bg-card) 70%) !important;
+}
+#champ-podium-grid .podium-1:hover {
+  border-color: rgba(250, 204, 21, 0.85) !important;
+}
+
+#champ-podium-grid .podium-2 {
+  order: 2 !important;
+  border-color: rgba(203, 213, 225, 0.4) !important;
+  background: linear-gradient(165deg, rgba(203, 213, 225, 0.09) 0%, var(--bg-card) 70%) !important;
+}
+#champ-podium-grid .podium-2:hover {
+  border-color: rgba(203, 213, 225, 0.8) !important;
+}
+
+#champ-podium-grid .podium-3 {
+  order: 3 !important;
+  border-color: rgba(217, 119, 6, 0.4) !important;
+  background: linear-gradient(165deg, rgba(217, 119, 6, 0.10) 0%, var(--bg-card) 70%) !important;
+}
+#champ-podium-grid .podium-3:hover {
+  border-color: rgba(217, 119, 6, 0.8) !important;
+}
+
+/* Watermark rank number in the top-right corner */
+#champ-podium-grid .podium-1::after { content: "#1"; }
+#champ-podium-grid .podium-2::after { content: "#2"; }
+#champ-podium-grid .podium-3::after { content: "#3"; }
+
+#champ-podium-grid .podium-card::after {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-size: 1.75rem;
+  font-weight: 900;
+  opacity: 0.18;
+  color: var(--text-main);
+  pointer-events: none;
+}
+
+/* Rank badge pill */
+#champ-podium-grid .podium-rank-tag {
+  display: inline-block !important;
+  font-size: 0.72rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.08em !important;
+  padding: 5px 10px !important;
+  border-radius: 8px !important;
+  margin-bottom: 14px !important;
+}
+
+#champ-podium-grid .podium-1 .podium-rank-tag {
+  background: rgba(250, 204, 21, 0.18) !important;
+  color: #facc15 !important;
+}
+#champ-podium-grid .podium-2 .podium-rank-tag {
+  background: rgba(203, 213, 225, 0.16) !important;
+  color: #e2e8f0 !important;
+}
+#champ-podium-grid .podium-3 .podium-rank-tag {
+  background: rgba(217, 119, 6, 0.18) !important;
+  color: #f59e0b !important;
+}
+
+/* Player name */
+#champ-podium-grid .podium-title {
+  font-size: 1.25rem !important;
+  font-weight: 800 !important;
+  color: var(--text-main) !important;
+  margin-bottom: 12px !important;
+  word-break: break-word !important;
+}
+
+/* Points footer bar */
+#champ-podium-grid .podium-sub {
+  width: 100% !important;
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+  font-size: 0.95rem !important;
+  font-weight: 800 !important;
+  color: var(--accent-blue) !important;
+}
