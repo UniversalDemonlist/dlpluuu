@@ -9011,3 +9011,20 @@ body:not(.dark) #demon-container .demon-card:first-child:hover {
   text-overflow: unset !important;
   line-height: 1.35 !important;
 }
+/* Guarantee player name <h2> is visible above Score */
+#leaderboard-container .player-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+}
+
+#leaderboard-container .player-info h2 {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  font-size: 1.08rem !important;
+  font-weight: 800 !important;
+  color: #f8fafc !important;
+  margin: 0 !important;
+}
