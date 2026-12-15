@@ -8648,3 +8648,214 @@ body:not(.dark) #demon-container .demon-card:first-child:hover {
   background: rgba(148, 163, 184, 0.14);
   color: #cbd5e1;
 }
+/* =========================================================
+   MCTIERS-STYLE LEADERBOARD + SLIDE-OUT PLAYER PANEL
+   ========================================================= */
+
+/* Default State: Full-Width MCTiers Table (No Player Selected) */
+#leaderboard .leaderboard-layout,
+#leaderboard > .panel > div:has(#leaderboard-container) {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 20px !important;
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  transition: grid-template-columns 0.25s ease !important;
+}
+
+#leaderboard .leaderboard-right,
+#player-detail-panel {
+  display: none !important;
+}
+
+/* Active State: Player Selected -> Leaderboard becomes Left Column, Player Page Pops Out Right */
+#leaderboard.player-open .leaderboard-layout,
+#leaderboard.player-open > .panel > div:has(#leaderboard-container) {
+  grid-template-columns: 420px 1fr !important;
+  max-width: 1320px !important;
+}
+
+@media (max-width: 960px) {
+  #leaderboard.player-open .leaderboard-layout,
+  #leaderboard.player-open > .panel > div:has(#leaderboard-container) {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+#leaderboard.player-open .leaderboard-right,
+#leaderboard.player-open #player-detail-panel {
+  display: block !important;
+  position: sticky !important;
+  top: 76px !important;
+  align-self: start !important;
+  animation: playerPopIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+
+@keyframes playerPopIn {
+  from { opacity: 0; transform: translateX(18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* MCTiers Table Column Header Bar */
+.mct-table-header {
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  align-items: center;
+  padding: 10px 20px;
+  margin-bottom: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+#leaderboard.player-open .mct-table-header {
+  grid-template-columns: 56px 1fr;
+}
+
+#leaderboard.player-open .mct-col-div {
+  display: none;
+}
+
+/* MCTiers-Style Player Row */
+#leaderboard-container .player-card {
+  display: grid !important;
+  grid-template-columns: 74px 1fr auto !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 12px 18px !important;
+  margin-bottom: 8px !important;
+  border-radius: 12px !important;
+  background: #131824 !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  cursor: pointer !important;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease !important;
+}
+
+#leaderboard-container .player-card:hover {
+  background: #192030 !important;
+  border-color: rgba(96, 165, 250, 0.4) !important;
+  transform: translateX(3px) !important;
+}
+
+#leaderboard-container .player-card.active-player {
+  background: rgba(59, 130, 246, 0.14) !important;
+  border-color: #3b82f6 !important;
+}
+
+/* Compact row layout when split-view drawer is open */
+#leaderboard.player-open #leaderboard-container .player-card {
+  grid-template-columns: 54px 1fr !important;
+  padding: 10px 14px !important;
+}
+
+#leaderboard.player-open #leaderboard-container .mct-row-badges {
+  display: none !important;
+}
+
+/* Bold Italic MCTiers Rank Number Block */
+.mct-rank-box {
+  font-size: 1.35rem;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--text-main);
+  text-align: center;
+  padding: 6px 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.player-card.rank-1 .mct-rank-box {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.25), rgba(202, 138, 4, 0.1));
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+}
+
+.player-card.rank-2 .mct-rank-box {
+  background: linear-gradient(135deg, rgba(203, 213, 225, 0.22), rgba(100, 116, 139, 0.1));
+  color: #e2e8f0;
+  border: 1px solid rgba(203, 213, 225, 0.3);
+}
+
+.player-card.rank-3 .mct-rank-box {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.25), rgba(180, 83, 9, 0.1));
+  color: #f59e0b;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+
+/* Player Name & Title/Points Subtitle */
+.mct-player-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mct-player-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mct-player-sub {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mct-player-sub span.pts {
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* Right-Side Division & Title Badges */
+.mct-row-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mct-div-pill {
+  padding: 5px 11px;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mct-div-pill.contender { background: rgba(250, 204, 21, 0.16); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.35); }
+.mct-div-pill.pro       { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
+.mct-div-pill.top       { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
+.mct-div-pill.community { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
+
+/* Close Button inside Pop-Out Player Panel */
+.mct-close-player-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.mct-close-player-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
