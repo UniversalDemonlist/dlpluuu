@@ -9235,3 +9235,45 @@ async function renderChampionshipTab() {
     }
   }, true);
 })();
+/* =========================================================
+   LOADING SCREEN WEAK INTERNET WARNING
+   ========================================================= */
+(function addLoaderInternetWarning() {
+  function attachWarning() {
+    const loaderOverlay = document.getElementById("gdl-loader-overlay");
+    if (!loaderOverlay || document.getElementById("gdl-loader-net-warn")) return;
+
+    const warnEl = document.createElement("div");
+    warnEl.id = "gdl-loader-net-warn";
+    warnEl.textContent = "THIS SITE WILL BREAK WITH WEAK INTERNET. PLACEMENTS MIGHT NOT LOAD CORRECTLY.";
+    warnEl.style.cssText = [
+      "margin-top: 18px",
+      "padding: 9px 16px",
+      "border-radius: 10px",
+      "background: rgba(245, 158, 11, 0.14)",
+      "border: 1px solid rgba(245, 158, 11, 0.45)",
+      "color: #fde68a",
+      "font-family: 'Montserrat', sans-serif",
+      "font-size: 0.76rem",
+      "font-weight: 800",
+      "letter-spacing: 0.04em",
+      "text-align: center",
+      "max-width: 440px",
+      "line-height: 1.45"
+    ].join(";");
+
+    // Append directly inside the loader container (or overlay)
+    const loaderBox = loaderOverlay.querySelector(".gdl-loader-box") || loaderOverlay;
+    loaderBox.appendChild(warnEl);
+  }
+
+  // Run immediately if the loader already exists, or watch for when it's injected
+  attachWarning();
+  const obs = new MutationObserver(() => {
+    if (document.getElementById("gdl-loader-overlay")) {
+      attachWarning();
+      obs.disconnect();
+    }
+  });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+})();
