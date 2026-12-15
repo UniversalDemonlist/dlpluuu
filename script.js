@@ -9369,114 +9369,64 @@ async function renderChampionshipTab() {
 /* =========================================================
    CLEAN MCTIERS RANK NUMBERS + PRESERVE PLAYER NAMES
    ========================================================= */
-(function cleanMCTiersRanks() {
-  const container = document.getElementById("leaderboard-container");
-  if (!container) return;
-
-  function formatCards() {
-    const cards = container.querySelectorAll(".player-card");
-    cards.forEach((card, idx) => {
-      if (card.dataset.rankCleaned === "true") return;
-
-      card.querySelectorAll(".mct-rank-box, .mct-rank-badge").forEach(el => el.remove());
-
-      let rank = idx + 1;
-      const titleEl = card.querySelector("h2, .player-name");
-
-      if (titleEl) {
-        // Only strip leading "#1 — " from the direct text node so child tags/badges survive
-        for (const node of titleEl.childNodes) {
-          if (node.nodeType === Node.TEXT_NODE) {
-            const m = node.textContent.match(/^\s*#(\d+)\s*[—–-]?\s*(.*)$/);
-            if (m) {
-              rank = parseInt(m[1], 10);
-              node.textContent = m[2];
-            }
-          }
-        }
-      }
-
-      card.dataset.rankCleaned = "true";
-      card.dataset.mctRank = String(rank);
-
-      const badge = document.createElement("div");
-      badge.className = "mct-rank-badge";
-      badge.textContent = `${rank}.`;
-      card.insertBefore(badge, card.firstChild);
-    });
-  }
-
-  let scheduled = false;
-  const obs = new MutationObserver(() => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      obs.disconnect();
-      formatCards();
-      obs.observe(container, { childList: true });
-      scheduled = false;
-    });
-  });
-
-  formatCards();
-  obs.observe(container, { childList: true });
-})();
-
-function initLeaderboardStandalone() {
+/* =========================================================
+   UNIFIED MCTIERS LEADERBOARD + REAL PROFILE POP-OUT
+   ========================================================= */
+(function fixMCTiersLeaderboard() {
   const lbTab = document.getElementById("leaderboard");
   const container = document.getElementById("leaderboard-container");
   const profileView = document.getElementById("leaderboard-profile-view");
   if (!lbTab || !container) return;
 
-  const TIERS = [
-    { rank: 1,   cls: "lb-div-contenders", title: "Championship Contenders", range: "Top 10" },
-    { rank: 11,  cls: "lb-div-pro",        title: "Pro Division",            range: "Top 50 (#11 – #50)" },
-    { rank: 51,  cls: "lb-div-top",        title: "Top Players",             range: "Top 100 (#51 – #100)" },
-    { rank: 101, cls: "lb-div-community",  title: "Community",               range: "Top 100+ (#101+)" }
+  const DIVISIONS = [
+    { index: 0,   cls: "lb-div-contenders", title: "Championship Contenders", range: "Top 10" },
+    { index: 10,  cls: "lb-div-pro",        title: "Pro Division",            range: "Top 50 (#11 – #50)" },
+    { index: 50,  cls: "lb-div-top",        title: "Top Players",             range: "Top 100 (#51 – #100)" },
+    { index: 100, cls: "lb-div-community",  title: "Community",               range: "Top 100+ (#101+)" }
   ];
 
-  function getSortedPlayers() {
-    const scoresObj = window._leaderboardScores || {};
-    return Object.entries(scoresObj)
+  function getSortedNames() {
+    return Object.entries(window._leaderboardScores || {})
       .map(([name, data]) => ({
         name,
-        points: typeof data === "number" ? data : Number(data?.points || 0),
-        data
+        points: typeof data === "number" ? data : Number(data?.points || 0)
       }))
-      .sort((a, b) => b.points - a.points);
+      .sort((a, b) => b.points - a.points)
+      .map(p => p.name);
   }
 
-  function updateLeaderboard() {
-    // 1. Remove old division banners so we place them accurately by exact index
+  function enhanceLeaderboard() {
+    // Clear old division banners before re-inserting at exact positions
     container.querySelectorAll(".lb-division-banner").forEach(el => el.remove());
 
-    const sorted = getSortedPlayers();
     const cards = Array.from(container.querySelectorAll(".player-card"));
+    if (cards.length === 0) return;
+
+    const sortedNames = getSortedNames();
     const searchInput = document.querySelector('#leaderboard input[type="text"], #leaderboard input[type="search"]');
-    const isSearching = searchInput && searchInput.value.trim().length > 0;
+    const isSearching = Boolean(searchInput && searchInput.value.trim().length > 0);
 
     cards.forEach((card, idx) => {
       const rank = idx + 1;
-      const player = sorted[idx];
 
-      // 2. Insert Division Banner at exact ranks 1, 11, 51, 101 (when not searching)
+      // 1. Insert Division Banner at exact index (0, 10, 50, 100) when not searching
       if (!isSearching) {
-        const tier = TIERS.find(t => t.rank === rank);
-        if (tier) {
+        const divInfo = DIVISIONS.find(d => d.index === idx);
+        if (divInfo) {
           const banner = document.createElement("div");
-          banner.className = `lb-division-banner ${tier.cls}`;
+          banner.className = `lb-division-banner ${divInfo.cls}`;
           banner.innerHTML = `
             <div class="lb-div-left">
               <span class="lb-div-dot"></span>
-              <span class="lb-div-title">${tier.title}</span>
+              <span class="lb-div-title">${divInfo.title}</span>
             </div>
-            <span class="lb-div-range">${tier.range}</span>
+            <span class="lb-div-range">${divInfo.range}</span>
           `;
           container.insertBefore(banner, card);
         }
       }
 
-      // 3. Ensure MCTiers rank number badge (1., 2., 3.)
+      // 2. Ensure single MCTiers rank badge (1., 2., 3.)
       let badge = card.querySelector(".mct-rank-badge");
       if (!badge) {
         badge = document.createElement("div");
@@ -9486,7 +9436,7 @@ function initLeaderboardStandalone() {
       badge.textContent = `${rank}.`;
       card.dataset.mctRank = String(rank);
 
-      // 4. Restore & display the player's name cleanly
+      // 3. Ensure player name <h2> is intact and visible (without "#1 — " prefix)
       const info = card.querySelector(".player-info") || card;
       let h2 = info.querySelector("h2");
       if (!h2) {
@@ -9494,67 +9444,69 @@ function initLeaderboardStandalone() {
         info.insertBefore(h2, info.firstChild);
       }
 
-      // Clean any leftover "#1 — " prefix or fill in missing name from sorted scores
-      const currentName = h2.textContent.replace(/^#\d+\s*[—–-]?\s*/, "").trim();
-      const resolvedName = currentName || (player ? player.name : "");
-      if (resolvedName) {
-        h2.textContent = resolvedName;
-        card.dataset.playerName = resolvedName;
+      const stripped = h2.textContent.replace(/^#\d+\s*[—–-]?\s*/, "").trim();
+      if (stripped) {
+        h2.textContent = stripped;
+      } else if (!isSearching && sortedNames[idx]) {
+        h2.textContent = sortedNames[idx];
       }
     });
   }
 
-  function openProfile(name) {
+  // 4. Let your site's NATIVE click handler render the real player profile, then open the drawer
+  function openDrawerWithCloseBtn() {
     lbTab.classList.add("profile-open");
-    const scoresObj = window._leaderboardScores || {};
-    const entry = scoresObj[name];
 
-    if (profileView) {
-      const pts = typeof entry === "number" ? entry : Number(entry?.points || 0);
-      const demons = Array.isArray(entry?.demons) ? entry.demons : [];
-      profileView.innerHTML = `
-        <button type="button" class="lb-close-profile-btn" id="lb-close-btn">✕ Close Profile</button>
-        <h2 style="margin:0 0 6px;font-size:1.45rem;">${name}</h2>
-        <p style="margin:0 0 16px;color:#60a5fa;font-weight:800;">Total Score: ${pts.toFixed(2)} pts</p>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          ${demons.length
-            ? demons.map(d => `<div style="padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-weight:700;">${typeof d === "string" ? d : (d.name || "Completed Demon")}</div>`).join("")
-            : "<p style='opacity:0.7;'>Click any demon on the Demonlist to view full level details.</p>"}
-        </div>
-      `;
-      document.getElementById("lb-close-btn").onclick = closeProfile;
-    }
+    requestAnimationFrame(() => {
+      if (!profileView) return;
+      if (!profileView.querySelector(".lb-close-profile-btn")) {
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "lb-close-profile-btn";
+        closeBtn.textContent = "✕ Close Profile";
+        closeBtn.onclick = () => {
+          lbTab.classList.remove("profile-open");
+          container.querySelectorAll(".player-card").forEach(c => c.classList.remove("active", "selected"));
+          profileView.innerHTML = `<p class="leaderboard-placeholder-text">Select a player to view their profile.</p>`;
+        };
+        profileView.insertBefore(closeBtn, profileView.firstChild);
+      }
+    });
   }
 
-  function closeProfile() {
-    lbTab.classList.remove("profile-open");
-    if (profileView) {
-      profileView.innerHTML = `<p class="leaderboard-placeholder-text">Select a player to view their profile.</p>`;
-    }
-  }
-
+  // Listen in bubble phase (never blocks native click handlers!)
   container.addEventListener("click", (e) => {
     const card = e.target.closest(".player-card");
     if (!card) return;
-    const name = card.dataset.playerName || card.querySelector("h2")?.textContent?.trim();
-    if (name) openProfile(name);
+    container.querySelectorAll(".player-card").forEach(c => c.classList.remove("active"));
+    card.classList.add("active");
+    setTimeout(openDrawerWithCloseBtn, 30);
   });
 
+  // Also trigger when profileView updates from Home/Championship/Demonlist clicks
+  if (profileView) {
+    new MutationObserver(() => {
+      if (!profileView.querySelector(".leaderboard-placeholder-text") && profileView.textContent.trim().length > 0) {
+        openDrawerWithCloseBtn();
+      }
+    }).observe(profileView, { childList: true });
+  }
+
+  // Re-run whenever leaderboard renders or filters
   let scheduled = false;
   const obs = new MutationObserver(() => {
     if (scheduled) return;
     scheduled = true;
     requestAnimationFrame(() => {
       obs.disconnect();
-      updateLeaderboard();
+      enhanceLeaderboard();
       obs.observe(container, { childList: true });
       scheduled = false;
     });
   });
 
-  updateLeaderboard();
+  enhanceLeaderboard();
   obs.observe(container, { childList: true });
-}
+})();
 
-initLeaderboardStandalone();
 
