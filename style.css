@@ -8825,3 +8825,43 @@ body:not(.dark) #demon-container .demon-card:first-child:hover {
 #leaderboard:has(.player-card.selected) .leaderboard-right {
   display: block !important;
 }
+/* =========================================================
+   MCTIERS-STYLE RANK NUMBER BLOCKS (ON ORIGINAL CARDS)
+   ========================================================= */
+#leaderboard-container .player-card {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+}
+
+.mct-rank-badge {
+  min-width: 52px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 1.15rem;
+  font-weight: 900;
+  font-style: italic;
+  text-align: center;
+  color: #e2e8f0;
+  flex-shrink: 0;
+}
+
+/* Top 3 Gold, Silver, Bronze Highlights */
+#leaderboard-container .player-card[data-mct-rank="1"] .mct-rank-badge {
+  background: rgba(250, 204, 21, 0.18);
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+}
+
+#leaderboard-container .player-card[data-mct-rank="2"] .mct-rank-badge {
+  background: rgba(203, 213, 225, 0.16);
+  color: #f1f5f9;
+  border: 1px solid rgba(203, 213, 225, 0.35);
+}
+
+#leaderboard-container .player-card[data-mct-rank="3"] .mct-rank-badge {
+  background: rgba(217, 119, 6, 0.18);
+  color: #f59e0b;
+  border: 1px solid rgba(217, 119, 6, 0.4);
+}
