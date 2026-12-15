@@ -9422,3 +9422,81 @@ async function renderChampionshipTab() {
   obs.observe(container, { childList: true });
 })();
 
+function initLeaderboardStandalone() {
+  const lbTab = document.getElementById("leaderboard");
+  const container = document.getElementById("leaderboard-container");
+  const profileView = document.getElementById("leaderboard-profile-view");
+  if (!lbTab || !container) return;
+
+  function renderCards() {
+    const scoresObj = window._leaderboardScores || {};
+    const sorted = Object.entries(scoresObj)
+      .map(([name, data]) => ({
+        name,
+        points: typeof data === "number" ? data : Number(data?.points || 0)
+      }))
+      .sort((a, b) => b.points - a.points);
+
+    container.querySelectorAll(".player-card").forEach((card, idx) => {
+      const player = sorted[idx];
+      const rank = idx + 1;
+
+      // Restore missing player name if it was wiped
+      const info = card.querySelector(".player-info") || card;
+      if (player && !info.querySelector("h2")) {
+        const h2 = document.createElement("h2");
+        h2.textContent = player.name;
+        info.insertBefore(h2, info.firstChild);
+      }
+
+      // Ensure single MCTiers rank number badge
+      if (!card.querySelector(".mct-rank-badge")) {
+        const badge = document.createElement("div");
+        badge.className = "mct-rank-badge";
+        badge.textContent = `${rank}.`;
+        card.insertBefore(badge, card.firstChild);
+      }
+      card.dataset.mctRank = String(rank);
+      if (player) card.dataset.playerName = player.name;
+    });
+  }
+
+  function openProfile(name) {
+    lbTab.classList.add("profile-open");
+    const scoresObj = window._leaderboardScores || {};
+    const entry = scoresObj[name];
+
+    if (profileView && entry) {
+      const pts = typeof entry === "number" ? entry : Number(entry.points || 0);
+      const demons = Array.isArray(entry.demons) ? entry.demons : [];
+      profileView.innerHTML = `
+        <button type="button" class="lb-close-profile-btn" id="lb-close-btn">✕ Close Profile</button>
+        <h2 style="margin:0 0 6px;">${name}</h2>
+        <p style="margin:0 0 16px;color:#60a5fa;font-weight:800;">Total Score: ${pts.toFixed(2)} pts</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${demons.length ? demons.map(d => `<div style="padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.04);">${typeof d === "string" ? d : (d.name || "Completed Demon")}</div>`).join("") : "<p style='opacity:0.7;'>No demon details recorded.</p>"}
+        </div>
+      `;
+      document.getElementById("lb-close-btn").onclick = closeProfile;
+    }
+  }
+
+  function closeProfile() {
+    lbTab.classList.remove("profile-open");
+    if (profileView) {
+      profileView.innerHTML = `<p class="leaderboard-placeholder-text">Select a player to view their profile.</p>`;
+    }
+  }
+
+  container.addEventListener("click", (e) => {
+    const card = e.target.closest(".player-card");
+    if (!card) return;
+    const name = card.dataset.playerName || card.querySelector("h2")?.textContent?.trim();
+    if (name) openProfile(name);
+  });
+
+  renderCards();
+  new MutationObserver(renderCards).observe(container, { childList: true });
+}
+
+initLeaderboardStandalone();
