@@ -8945,3 +8945,69 @@ body:not(.dark) #demon-container .demon-card:first-child:hover {
   color: #f59e0b;
   border: 1px solid rgba(217, 119, 6, 0.4);
 }
+/* =========================================================
+   CENTER .leaderboard-layout UNTIL CLICKED + FIX TEXT WRAP
+   ========================================================= */
+
+/* 1. Center the leaderboard when #leaderboard-profile-view still shows the placeholder */
+#leaderboard .leaderboard-layout:has(.leaderboard-placeholder-text) {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+}
+
+#leaderboard .leaderboard-layout:has(.leaderboard-placeholder-text) .leaderboard-left {
+  width: 100% !important;
+  max-width: 680px !important;
+  flex: 0 1 680px !important;
+  margin: 0 auto !important;
+}
+
+#leaderboard .leaderboard-layout:has(.leaderboard-placeholder-text) .leaderboard-right {
+  display: none !important;
+}
+
+/* 2. Restore side-by-side split view once a player is selected */
+#leaderboard .leaderboard-layout:not(:has(.leaderboard-placeholder-text)) {
+  display: grid !important;
+  grid-template-columns: 400px 1fr !important;
+  gap: 20px !important;
+}
+
+@media (max-width: 900px) {
+  #leaderboard .leaderboard-layout:not(:has(.leaderboard-placeholder-text)) {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+#leaderboard .leaderboard-layout:not(:has(.leaderboard-placeholder-text)) .leaderboard-right {
+  display: block !important;
+}
+
+/* 3. Ensure player name <h2> is visible and Score / Rank never clip */
+#leaderboard-container .player-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+
+#leaderboard-container .player-info h2 {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  margin: 0 !important;
+  font-size: 1.08rem !important;
+  font-weight: 800 !important;
+  color: var(--text-main) !important;
+}
+
+#leaderboard-container .player-info p {
+  margin: 0 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  line-height: 1.35 !important;
+}
