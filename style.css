@@ -8865,3 +8865,83 @@ body:not(.dark) #demon-container .demon-card:first-child:hover {
   color: #f59e0b;
   border: 1px solid rgba(217, 119, 6, 0.4);
 }
+/* =========================================================
+   CENTER LEADERBOARD UNTIL CLICKED + FIX CARD HEIGHT & RANKS
+   ========================================================= */
+
+/* 1. Fix overlapping card text */
+#leaderboard-container .player-card {
+  content-visibility: visible !important;
+  contain-intrinsic-size: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+}
+
+/* 2. Center .leaderboard-left when no player is open yet */
+#leaderboard .leaderboard-split:has(.leaderboard-placeholder-text) {
+  display: flex !important;
+  justify-content: center !important;
+}
+
+#leaderboard .leaderboard-split:has(.leaderboard-placeholder-text) .leaderboard-left {
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  max-width: 720px !important;
+  margin: 0 auto !important;
+}
+
+#leaderboard .leaderboard-split:has(.leaderboard-placeholder-text) .leaderboard-right {
+  display: none !important;
+}
+
+/* 3. When a player IS clicked, restore side-by-side split view */
+#leaderboard .leaderboard-split:not(:has(.leaderboard-placeholder-text)) {
+  display: grid !important;
+  grid-template-columns: 380px 1fr !important;
+  gap: 20px !important;
+}
+
+@media (max-width: 900px) {
+  #leaderboard .leaderboard-split:not(:has(.leaderboard-placeholder-text)) {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+#leaderboard .leaderboard-split:not(:has(.leaderboard-placeholder-text)) .leaderboard-right {
+  display: block !important;
+}
+
+/* 4. Single MCTiers Rank Number Block (1., 2., 3.) */
+.mct-rank-badge {
+  min-width: 50px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 1.15rem;
+  font-weight: 900;
+  font-style: italic;
+  text-align: center;
+  color: #e2e8f0;
+  flex-shrink: 0;
+}
+
+#leaderboard-container .player-card[data-mct-rank="1"] .mct-rank-badge {
+  background: rgba(250, 204, 21, 0.18);
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+}
+
+#leaderboard-container .player-card[data-mct-rank="2"] .mct-rank-badge {
+  background: rgba(203, 213, 225, 0.16);
+  color: #f1f5f9;
+  border: 1px solid rgba(203, 213, 225, 0.35);
+}
+
+#leaderboard-container .player-card[data-mct-rank="3"] .mct-rank-badge {
+  background: rgba(217, 119, 6, 0.18);
+  color: #f59e0b;
+  border: 1px solid rgba(217, 119, 6, 0.4);
+}
