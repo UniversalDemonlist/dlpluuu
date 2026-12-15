@@ -8554,3 +8554,97 @@ body:not(.dark) #demon-container .demon-card:first-child:hover {
 .champ-past-grid .podium-card:hover {
   transform: translateY(-3px) !important;
 }
+/* =========================================================
+   LEADERBOARD ESPORTS DIVISION CUTLINES
+   ========================================================= */
+.lb-division-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 18px;
+  margin: 18px 0 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  font-family: "Montserrat", sans-serif !important;
+}
+
+.lb-division-banner:first-child {
+  margin-top: 0;
+}
+
+.lb-div-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lb-div-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.lb-div-title {
+  font-size: 0.86rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-main);
+}
+
+.lb-div-range {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+/* Tier 1: Championship Contenders (Top 10) */
+.lb-div-contenders {
+  border-left: 4px solid #facc15;
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.10), rgba(15, 23, 42, 0.35));
+}
+.lb-div-contenders .lb-div-dot { background: #facc15; }
+.lb-div-contenders .lb-div-range {
+  background: rgba(250, 204, 21, 0.16);
+  color: #facc15;
+}
+
+/* Tier 2: Pro Division (Top 50) */
+.lb-div-pro {
+  border-left: 4px solid #a855f7;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.10), rgba(15, 23, 42, 0.35));
+}
+.lb-div-pro .lb-div-dot { background: #a855f7; }
+.lb-div-pro .lb-div-range {
+  background: rgba(168, 85, 247, 0.16);
+  color: #c084fc;
+}
+
+/* Tier 3: Top Players (Top 100) */
+.lb-div-top {
+  border-left: 4px solid #3b82f6;
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.10), rgba(15, 23, 42, 0.35));
+}
+.lb-div-top .lb-div-dot { background: #3b82f6; }
+.lb-div-top .lb-div-range {
+  background: rgba(59, 130, 246, 0.16);
+  color: #60a5fa;
+}
+
+/* Tier 4: Community (100+) */
+.lb-div-community {
+  border-left: 4px solid #64748b;
+  background: linear-gradient(90deg, rgba(100, 116, 139, 0.10), rgba(15, 23, 42, 0.35));
+}
+.lb-div-community .lb-div-dot { background: #94a3b8; }
+.lb-div-community .lb-div-range {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+}
