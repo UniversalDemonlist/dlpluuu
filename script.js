@@ -9366,29 +9366,33 @@ async function renderChampionshipTab() {
 /* =========================================================
    CLEAN MCTIERS RANK NUMBERS (1., 2., 3.) ON ORIGINAL CARDS
    ========================================================= */
+/* =========================================================
+   CLEAN MCTIERS RANK NUMBERS + PRESERVE PLAYER NAMES
+   ========================================================= */
 (function cleanMCTiersRanks() {
   const container = document.getElementById("leaderboard-container");
   if (!container) return;
-
-  // Remove any leftover table header from earlier tests
-  document.querySelectorAll(".mct-table-header").forEach(el => el.remove());
 
   function formatCards() {
     const cards = container.querySelectorAll(".player-card");
     cards.forEach((card, idx) => {
       if (card.dataset.rankCleaned === "true") return;
 
-      // Remove any duplicate rank boxes if present
       card.querySelectorAll(".mct-rank-box, .mct-rank-badge").forEach(el => el.remove());
 
-      const titleEl = card.querySelector("h2, .player-name, strong");
       let rank = idx + 1;
+      const titleEl = card.querySelector("h2, .player-name");
 
       if (titleEl) {
-        const match = titleEl.textContent.trim().match(/^#(\d+)\s*[—–-]?\s*(.+)$/);
-        if (match) {
-          rank = parseInt(match[1], 10);
-          titleEl.textContent = match[2].trim();
+        // Only strip leading "#1 — " from the direct text node so child tags/badges survive
+        for (const node of titleEl.childNodes) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            const m = node.textContent.match(/^\s*#(\d+)\s*[—–-]?\s*(.*)$/);
+            if (m) {
+              rank = parseInt(m[1], 10);
+              node.textContent = m[2];
+            }
+          }
         }
       }
 
