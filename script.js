@@ -9471,3 +9471,50 @@ async function renderChampionshipTab() {
   obs.observe(container, { childList: true });
   enhanceMCTiersRows();
 })();
+/* =========================================================
+   STRIP #RANK FROM NAME & ADD MCTIERS RANK NUMBER BLOCKS
+   ========================================================= */
+(function applyMCTiersRankNumbers() {
+  const container = document.getElementById("leaderboard-container");
+  if (!container) return;
+
+  function formatRanks() {
+    const cards = container.querySelectorAll(".player-card");
+    cards.forEach((card, idx) => {
+      if (card.querySelector(".mct-rank-badge")) return;
+
+      const titleEl = card.querySelector("h2, .player-name, strong");
+      let rank = idx + 1;
+
+      if (titleEl) {
+        const match = titleEl.textContent.match(/^#(\d+)\s*[—–-]?\s*(.+)$/);
+        if (match) {
+          rank = parseInt(match[1], 10);
+          titleEl.textContent = match[2].trim();
+        }
+      }
+
+      card.dataset.mctRank = String(rank);
+
+      const badge = document.createElement("div");
+      badge.className = "mct-rank-badge";
+      badge.textContent = `${rank}.`;
+      card.insertBefore(badge, card.firstChild);
+    });
+  }
+
+  let scheduled = false;
+  const obs = new MutationObserver(() => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      obs.disconnect();
+      formatRanks();
+      obs.observe(container, { childList: true });
+      scheduled = false;
+    });
+  });
+
+  formatRanks();
+  obs.observe(container, { childList: true });
+})();
