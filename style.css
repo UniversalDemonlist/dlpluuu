@@ -8790,3 +8790,38 @@ body:not(.dark) #demon-container .demon-card:first-child:hover {
   gap: 2px !important;
 }
 
+/* =========================================================
+   CENTER LEADERBOARD WHEN NO PLAYER PROFILE IS OPEN
+   ========================================================= */
+
+/* 1. When #player-detail-panel is empty or hidden, center the leaderboard column */
+#leaderboard:has(#player-detail-panel:empty) .leaderboard-left,
+#leaderboard:has(.leaderboard-right:empty) .leaderboard-left,
+#leaderboard:not(:has(.player-card.active)):not(:has(.player-card.selected)) .leaderboard-left {
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  max-width: 760px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+#leaderboard:has(#player-detail-panel:empty) .leaderboard-right,
+#leaderboard:has(.leaderboard-right:empty) .leaderboard-right,
+#leaderboard:not(:has(.player-card.active)):not(:has(.player-card.selected)) .leaderboard-right {
+  display: none !important;
+}
+
+/* 2. When a player IS clicked, restore the normal side-by-side split view */
+#leaderboard:has(.player-card.active) .leaderboard-left,
+#leaderboard:has(.player-card.selected) .leaderboard-left {
+  flex: 0 0 380px !important;
+  width: 380px !important;
+  max-width: 380px !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+#leaderboard:has(.player-card.active) .leaderboard-right,
+#leaderboard:has(.player-card.selected) .leaderboard-right {
+  display: block !important;
+}
