@@ -9364,136 +9364,35 @@ async function renderChampionshipTab() {
   }
 })();
 /* =========================================================
-   MCTIERS LEADERBOARD FORMATTER & POP-OUT PLAYER DRAWER
+   CLEAN MCTIERS RANK NUMBERS (1., 2., 3.) ON ORIGINAL CARDS
    ========================================================= */
-(function initMCTiersLeaderboard() {
-  const lbTab = document.getElementById("leaderboard");
-  const container = document.getElementById("leaderboard-container");
-  if (!lbTab || !container) return;
-
-  function getDivisionInfo(rank) {
-    if (rank <= 10)  return { label: "Contender",    cls: "contender", title: "Championship Contender" };
-    if (rank <= 50)  return { label: "Pro Division", cls: "pro",       title: "Pro Division" };
-    if (rank <= 100) return { label: "Top Player",   cls: "top",       title: "Top 100 Player" };
-    return                  { label: "Community",    cls: "community", title: "Community Grinder" };
-  }
-
-  function enhanceMCTiersRows() {
-    // Inject table column header above #leaderboard-container if missing
-    if (!document.querySelector(".mct-table-header")) {
-      const header = document.createElement("div");
-      header.className = "mct-table-header";
-      header.innerHTML = `
-        <div style="text-align:center;">#</div>
-        <div>PLAYER</div>
-        <div class="mct-col-div">DIVISION</div>
-      `;
-      container.parentNode.insertBefore(header, container);
-    }
-
-    const cards = container.querySelectorAll(".player-card");
-    cards.forEach((card, idx) => {
-      if (card.dataset.mctFormatted === "true") return;
-
-      const rawText = card.textContent.trim();
-      const rankMatch = rawText.match(/#(\d+)/);
-      const rank = rankMatch ? parseInt(rankMatch[1], 10) : idx + 1;
-
-      const nameEl = card.querySelector("h2, .player-name, strong");
-      const ptsEl = card.querySelector("p, .player-points");
-      const playerName = nameEl ? nameEl.textContent.trim() : `Player #${rank}`;
-      const ptsText = ptsEl ? ptsEl.textContent.trim() : "";
-
-      const divInfo = getDivisionInfo(rank);
-      card.classList.add(`rank-${rank}`);
-      card.dataset.mctFormatted = "true";
-      card.dataset.playerName = playerName;
-
-      card.innerHTML = `
-        <div class="mct-rank-box">${rank}.</div>
-        <div class="mct-player-col">
-          <div class="mct-player-name">${playerName}</div>
-          <div class="mct-player-sub">
-            <span>◆ ${divInfo.title}</span>
-            ${ptsText ? `<span class="pts">(${ptsText})</span>` : ""}
-          </div>
-        </div>
-        <div class="mct-row-badges">
-          <span class="mct-div-pill ${divInfo.cls}">${divInfo.label}</span>
-        </div>
-      `;
-    });
-  }
-
-  function openPlayerDrawer(playerName) {
-    lbTab.classList.add("player-open");
-
-    // Highlight active row
-    container.querySelectorAll(".player-card").forEach(c => {
-      c.classList.toggle("active-player", c.dataset.playerName === playerName);
-    });
-
-    // Inject close button at top of #player-detail-panel
-    requestAnimationFrame(() => {
-      const panel = document.getElementById("player-detail-panel");
-      if (panel && !panel.querySelector(".mct-close-player-btn")) {
-        const closeBtn = document.createElement("button");
-        closeBtn.type = "button";
-        closeBtn.className = "mct-close-player-btn";
-        closeBtn.innerHTML = "✕ Close Player Profile";
-        closeBtn.onclick = () => {
-          lbTab.classList.remove("player-open");
-          container.querySelectorAll(".player-card").forEach(c => c.classList.remove("active-player"));
-        };
-        panel.insertBefore(closeBtn, panel.firstChild);
-      }
-    });
-  }
-
-  // Open drawer when clicking any player row
-  container.addEventListener("click", (e) => {
-    const card = e.target.closest(".player-card");
-    if (!card) return;
-    openPlayerDrawer(card.dataset.playerName || "");
-  });
-
-  // Also open drawer when openPlayerProfile() is triggered from Home/Championship/Demonlist
-  const origOpenProfile = window.openPlayerProfile;
-  window.openPlayerProfile = function (name, ...args) {
-    if (typeof origOpenProfile === "function") {
-      origOpenProfile.apply(this, [name, ...args]);
-    }
-    openPlayerDrawer(name);
-  };
-
-  // Watch for leaderboard renders
-  const obs = new MutationObserver(() => enhanceMCTiersRows());
-  obs.observe(container, { childList: true });
-  enhanceMCTiersRows();
-})();
-/* =========================================================
-   STRIP #RANK FROM NAME & ADD MCTIERS RANK NUMBER BLOCKS
-   ========================================================= */
-(function applyMCTiersRankNumbers() {
+(function cleanMCTiersRanks() {
   const container = document.getElementById("leaderboard-container");
   if (!container) return;
 
-  function formatRanks() {
+  // Remove any leftover table header from earlier tests
+  document.querySelectorAll(".mct-table-header").forEach(el => el.remove());
+
+  function formatCards() {
     const cards = container.querySelectorAll(".player-card");
     cards.forEach((card, idx) => {
-      if (card.querySelector(".mct-rank-badge")) return;
+      if (card.dataset.rankCleaned === "true") return;
+
+      // Remove any duplicate rank boxes if present
+      card.querySelectorAll(".mct-rank-box, .mct-rank-badge").forEach(el => el.remove());
 
       const titleEl = card.querySelector("h2, .player-name, strong");
       let rank = idx + 1;
 
       if (titleEl) {
-        const match = titleEl.textContent.match(/^#(\d+)\s*[—–-]?\s*(.+)$/);
+        const match = titleEl.textContent.trim().match(/^#(\d+)\s*[—–-]?\s*(.+)$/);
         if (match) {
           rank = parseInt(match[1], 10);
           titleEl.textContent = match[2].trim();
         }
       }
 
+      card.dataset.rankCleaned = "true";
       card.dataset.mctRank = String(rank);
 
       const badge = document.createElement("div");
@@ -9509,12 +9408,13 @@ async function renderChampionshipTab() {
     scheduled = true;
     requestAnimationFrame(() => {
       obs.disconnect();
-      formatRanks();
+      formatCards();
       obs.observe(container, { childList: true });
       scheduled = false;
     });
   });
 
-  formatRanks();
+  formatCards();
   obs.observe(container, { childList: true });
 })();
+
