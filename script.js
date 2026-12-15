@@ -9277,3 +9277,89 @@ async function renderChampionshipTab() {
   });
   obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
+/* =========================================================
+   LEADERBOARD DIVISION CUTLINE INJECTOR
+   ========================================================= */
+(function initLeaderboardDivisions() {
+  const TIERS = [
+    { startRank: 1,   cls: "lb-div-contenders", title: "Championship Contenders", range: "Top 10" },
+    { startRank: 11,  cls: "lb-div-pro",        title: "Pro Division",            range: "Top 50 (#11 – #50)" },
+    { startRank: 51,  cls: "lb-div-top",        title: "Top Players",             range: "Top 100 (#51 – #100)" },
+    { startRank: 101, cls: "lb-div-community",  title: "Community",               range: "Top 100+ (#101+)" }
+  ];
+
+  function createBanner(tier) {
+    const div = document.createElement("div");
+    div.className = `lb-division-banner ${tier.cls}`;
+    div.innerHTML = `
+      <div class="lb-div-left">
+        <span class="lb-div-dot"></span>
+        <span class="lb-div-title">${tier.title}</span>
+      </div>
+      <span class="lb-div-range">${tier.range}</span>
+    `;
+    return div;
+  }
+
+  function injectDivisions() {
+    const container = document.getElementById("leaderboard-container");
+    if (!container) return;
+
+    // Remove existing banners before recalculating (avoids duplicates on search/re-render)
+    container.querySelectorAll(".lb-division-banner").forEach(el => el.remove());
+
+    const cards = Array.from(container.querySelectorAll(".player-card"));
+    if (cards.length === 0) return;
+
+    // Do not inject division headers while user is actively typing in a search filter
+    const searchInput = document.querySelector('#leaderboard input[type="text"], #leaderboard input[type="search"]');
+    if (searchInput && searchInput.value.trim().length > 0) return;
+
+    const insertedRanks = new Set();
+
+    cards.forEach((card, index) => {
+      // Read rank number from card text (e.g., "#12") or fall back to 1-based index
+      const rankMatch = card.textContent.match(/#(\d+)/);
+      const rank = rankMatch ? parseInt(rankMatch[1], 10) : index + 1;
+
+      const tier = TIERS.find(t => rank >= t.startRank && !insertedRanks.has(t.startRank) && (
+        t.startRank === 1 ||
+        (t.startRank === 11 && rank <= 50) ||
+        (t.startRank === 51 && rank <= 100) ||
+        (t.startRank === 101)
+      ));
+
+      if (tier) {
+        insertedRanks.add(tier.startRank);
+        container.insertBefore(createBanner(tier), card);
+      }
+    });
+  }
+
+  // Watch #leaderboard-container for renders/updates
+  const attachObserver = () => {
+    const container = document.getElementById("leaderboard-container");
+    if (!container) return;
+
+    let scheduled = false;
+    const obs = new MutationObserver(() => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        obs.disconnect();
+        injectDivisions();
+        obs.observe(container, { childList: true });
+        scheduled = false;
+      });
+    });
+
+    injectDivisions();
+    obs.observe(container, { childList: true });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachObserver);
+  } else {
+    attachObserver();
+  }
+})();
