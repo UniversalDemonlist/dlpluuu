@@ -16,6 +16,20 @@ let disableSpaceUK = true;
 
 window._leaderboardScores = {};
 window._playerMap = new Map();
+const LIST_DIFFICULTY_TIERS = [
+  { key: "impossible",  title: "Impossible Demons",  minPos: 1,   maxPos: 10,       icon: "data/impossible.png" },
+  { key: "infinite",    title: "Infinite Demons",    minPos: 11,  maxPos: 25,       icon: "data/infinite.png" },
+  { key: "silent",      title: "Silent Demons",      minPos: 26,  maxPos: 50,       icon: "data/silent.png" },
+  { key: "divine",      title: "Divine Demons",      minPos: 51,  maxPos: 90,       icon: "data/divine.png" },
+  { key: "apocalyptic", title: "Apocalyptic Demons", minPos: 91,  maxPos: 150,      icon: "data/apocalyptic.png" },
+  { key: "slaughter",   title: "Slaughter Demons",   minPos: 151, maxPos: 180,      icon: "data/slaughter.png" },
+  { key: "inhumane",    title: "Inhumane Demons",    minPos: 181, maxPos: 215,      icon: "data/inhumane.png" },
+  { key: "horrendous",  title: "Horrendous Demons",  minPos: 216, maxPos: 250,      icon: "data/horrendous.png" },
+  { key: "ultimate",    title: "Ultimate Demons",    minPos: 251, maxPos: 290,      icon: "data/ultimate.png" },
+  { key: "supreme",     title: "Supreme Demons",     minPos: 291, maxPos: 330,      icon: "data/supreme.png" },
+  { key: "radical",     title: "Radical Demons",     minPos: 331, maxPos: 380,      icon: "data/radical.png" },
+  { key: "extreme",     title: "Extreme Demons",     minPos: 381, maxPos: Infinity, icon: "data/extreme.png" }
+];
 
 function normalizeName(name) {
   if (typeof name !== "string") return "";
