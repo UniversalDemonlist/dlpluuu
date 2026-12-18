@@ -141,57 +141,32 @@ function getLevelBadge(position) {
 }
 
 function getDifficultyInfo(position) {
-  if (position <= 5) {
-    return {
-      name: "Unreal",
-      color: "#000000",
-      outline: "#5100CB"
-    };
-  }
+  const tier = getListTierByPosition(position);
 
-  if (position <= 10) {
-    return {
-      name: "Horrific",
-      color: "#000000",
-      outline: "#9695FF"
-    };
-  }
+  const colors = {
+    impossible:  { color: "#000000", outline: "#ff0044" },
+    infinite:    { color: "#b829ff", outline: null },
+    silent:      { color: "#e2e8f0", outline: null },
+    divine:      { color: "#ffd700", outline: null },
+    apocalyptic: { color: "#ff2a2a", outline: null },
+    slaughter:   { color: "#dc143c", outline: null },
+    inhumane:    { color: "#ff5500", outline: null },
+    horrendous:  { color: "#ff7700", outline: null },
+    ultimate:    { color: "#ff9900", outline: null },
+    supreme:     { color: "#ffbb00", outline: null },
+    radical:     { color: "#ffdd00", outline: null },
+    extreme:     { color: "#ff4444", outline: null }
+  };
 
-  if (position <= 20) {
-    return {
-      name: "Catastrophic",
-      color: "#FFFFFF"
-    };
-  }
+  const style = colors[tier.key] || { color: "#ff4444", outline: null };
 
-  if (position <= 35) {
-    return {
-      name: "Terrifying",
-      color: "#00FFFF"
-    };
-  }
-
-  if (position <= 50) {
-    return {
-      name: "Extreme",
-      color: "#0389FF"
-    };
-  }
-
-  if (position <= 155) {
-    return {
-      name: "Insane",
-      color: "#0000FF"
-    };
-  }
-
-  if (position <= 900) {
-    return {
-      name: "Check Difficulty In Discord",
-      color: "#A00000"
-    };
-  }
+  return {
+    name: tier.title.replace(/s$/, ""), // Turns "Impossible Demons" -> "Impossible Demon"
+    color: style.color,
+    outline: style.outline
+  };
 }
+
 
 function createPlaceholderPlayer() {
   const card = document.createElement("div");
