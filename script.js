@@ -31,6 +31,13 @@ const LIST_DIFFICULTY_TIERS = [
   { key: "extreme",     title: "Extreme Demons",     minPos: 381, maxPos: Infinity, icon: "data/extreme.png" }
 ];
 
+function getListTierByPosition(position) {
+  const pos = Number(position) || 999999;
+  return LIST_DIFFICULTY_TIERS.find(t => pos >= t.minPos && pos <= t.maxPos) 
+    || LIST_DIFFICULTY_TIERS[LIST_DIFFICULTY_TIERS.length - 1];
+}
+
+
 function normalizeName(name) {
   if (typeof name !== "string") return "";
   return name.replace("[c]", "").replace("[C]", "").trim().toLowerCase();
