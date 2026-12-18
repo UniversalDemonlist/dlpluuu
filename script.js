@@ -1079,23 +1079,26 @@ function getPlayerHardestDemon(playerName) {
 }
 
 function getDifficultyFace(diff) {
-  if (diff === "list") return "data/extreme.png";
+  const tier = LIST_DIFFICULTY_TIERS.find(t => t.key === diff);
+  if (tier) return tier.icon;
   return `data/${diff}.png`;
 }
-
-
 
 function getPlayerStats(playerName) {
   const key = normalizeName(playerName);
 
-  let listDemons = [];
-  let extremeDemons = [];
+  const tierBuckets = {};
+  LIST_DIFFICULTY_TIERS.forEach(t => {
+    tierBuckets[t.key] = [];
+  });
+
   let insaneDemons = [];
   let hardDemons = [];
   let mediumDemons = [];
   let easyDemons = [];
 
   getVisibleDemons().forEach(demon => {
+    if (demon.cosmetic) return;
     let beaten = false;
 
     demon.records.forEach(r => {
@@ -1109,14 +1112,12 @@ function getPlayerStats(playerName) {
     if (normalizeName(demon.verifier) === key) beaten = true;
 
     if (beaten) {
-      const entry = {
+      const tier = getListTierByPosition(demon.position);
+      tierBuckets[tier.key].push({
         name: demon.name,
         background: demon.background || demon.thumbnail || "",
-        difficulty: demon.position <= 150 ? "list" : "extreme"
-      };
-
-      if (entry.difficulty === "list") listDemons.push(entry);
-      else extremeDemons.push(entry);
+        difficulty: tier.key
+      });
     }
   });
 
@@ -1124,7 +1125,6 @@ function getPlayerStats(playerName) {
     if (normalizeName(m.player) !== key) return;
 
     const diff = m.difficulty.toLowerCase();
-
     const entry = {
       name: m.name,
       background: m.background || "",
@@ -1138,14 +1138,14 @@ function getPlayerStats(playerName) {
   });
 
   return {
-    listDemons,
-    extremeDemons,
+    ...tierBuckets,
     insaneDemons,
     hardDemons,
     mediumDemons,
     easyDemons
   };
 }
+
 
 
 
