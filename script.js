@@ -391,6 +391,10 @@ function openDemonPage(demon) {
   const rankBadge = demon.position
     ? '<span class="dp-rank-pill">#' + demon.position + '</span>'
     : "";
+const difficulty = getDifficultyInfo(demon.position);
+const diffStyle = difficulty.outline
+  ? 'color:#000000; -webkit-text-stroke: 1px ' + difficulty.outline + ';'
+  : 'color:' + difficulty.color + ';';
 
   container.innerHTML =
     '<div class="dp-main-card">' +
@@ -407,16 +411,20 @@ function openDemonPage(demon) {
       descHtml +
       videoBlock +
     '</div>' +
-    '<div class="dp-info-grid">' +
-      '<div class="dp-info-box">' +
-        '<div class="dp-info-lbl">PASSWORD</div>' +
-        '<div class="dp-info-val">' + levelPassword + '</div>' +
-      '</div>' +
-      '<div class="dp-info-box">' +
-        '<div class="dp-info-lbl">SCORE</div>' +
-        '<div class="dp-info-val">' + score.toFixed(2) + '</div>' +
-      '</div>' +
-    '</div>' +
+'<div class="dp-info-grid">' +
+  '<div class="dp-info-box">' +
+    '<div class="dp-info-lbl">DIFFICULTY</div>' +
+    '<div class="dp-info-val" style="' + diffStyle + '">' + difficulty.name + '</div>' +
+  '</div>' +
+  '<div class="dp-info-box">' +
+    '<div class="dp-info-lbl">PASSWORD</div>' +
+    '<div class="dp-info-val">' + levelPassword + '</div>' +
+  '</div>' +
+  '<div class="dp-info-box">' +
+    '<div class="dp-info-lbl">SCORE</div>' +
+    '<div class="dp-info-val">' + score.toFixed(2) + '</div>' +
+  '</div>' +
+'</div>' +
     '<div class="dp-records-card">' +
       '<h2>Records</h2>' +
       '<div class="dp-record-list">' +
@@ -501,10 +509,21 @@ function createDemonCard(demon) {
   card.appendChild(img);
   card.appendChild(info);
 
+  if (!demon.cosmetic) {
+    const tier = getListTierByPosition(demon.position);
+    const faceImg = document.createElement("img");
+    faceImg.className = "demon-card-face";
+    faceImg.src = tier.icon;
+    faceImg.alt = tier.title;
+    faceImg.title = tier.title.replace(/s$/, "");
+    card.appendChild(faceImg);
+  }
+
   card.addEventListener("click", () => openDemonPage(demon));
 
   return card;
 }
+
 
 function createPlayerCard(name, score, rank) {
   const hardest = getPlayerHardestDemon(name);
