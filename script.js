@@ -1271,6 +1271,10 @@ function openPlayerPage(key, scores) {
     `;
   }
 
+  const listSectionsHtml = LIST_DIFFICULTY_TIERS
+    .map(tier => buildSection(tier.title, stats[tier.key] || []))
+    .join("");
+
   container.innerHTML = `
     <div class="player-profile">
       <div class="player-profile-header">
@@ -1279,8 +1283,7 @@ function openPlayerPage(key, scores) {
         <p><strong>Rank:</strong> <span style="color:${rankColor}; font-weight:600;">${rank}</span></p>
       </div>
 
-      ${buildSection("List Demons", stats.listDemons)}
-      ${buildSection("Extreme Demons", stats.extremeDemons)}
+      ${listSectionsHtml}
       ${buildSection("Insane Demons", stats.insaneDemons)}
       ${buildSection("Hard Demons", stats.hardDemons)}
       ${buildSection("Medium Demons", stats.mediumDemons)}
