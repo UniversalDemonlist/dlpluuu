@@ -9381,6 +9381,40 @@ async function renderChampionshipTab() {
     attachObserver();
   }
 })();
+function attachDemonCardFaces() {
+  document.querySelectorAll(".demon-card").forEach(card => {
+    if (card.querySelector(".demon-card-face")) return;
+    if (card.classList.contains("cosmetic-demon")) return;
+
+    const rankEl = card.querySelector(".demon-rank");
+    if (!rankEl) return;
+
+    const pos = parseInt(rankEl.textContent.replace("#", "").trim(), 10);
+    if (!pos || isNaN(pos)) return;
+
+    const tier = getListTierByPosition(pos);
+
+    const faceImg = document.createElement("img");
+    faceImg.className = "demon-card-face";
+    faceImg.src = tier.icon;
+    faceImg.alt = tier.title;
+    faceImg.title = tier.title.replace(/s$/, "");
+    faceImg.onerror = () => {
+      console.warn("Missing difficulty icon:", tier.icon);
+    };
+
+    card.appendChild(faceImg);
+  });
+}
+
+const _demonFaceObserver = new MutationObserver(() => {
+  attachDemonCardFaces();
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  attachDemonCardFaces();
+  _demonFaceObserver.observe(document.body, { childList: true, subtree: true });
+});
 
 
 
